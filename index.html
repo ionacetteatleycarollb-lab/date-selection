@@ -1,0 +1,1844 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>💕 约会邀请</title>
+<style>
+/* ============================================ */
+/* 全局样式 & CSS 变量                           */
+/* ============================================ */
+:root {
+  --pink-100: #fff0f5;
+  --pink-200: #ffe0ec;
+  --pink-300: #ffb6d3;
+  --pink-400: #ff85b3;
+  --pink-500: #ff6b9d;
+  --pink-600: #f05080;
+  --pink-700: #d9406b;
+  --text-dark: #5a3e4b;
+  --text-mid: #8b6b7a;
+  --text-light: #b8939f;
+  --white: #fff;
+  --shadow: 0 8px 32px rgba(255, 107, 157, 0.2);
+  --shadow-lg: 0 16px 48px rgba(255, 107, 157, 0.25);
+  --radius: 24px;
+  --radius-sm: 14px;
+  --font-main: 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
+  --font-cute: 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', 'Microsoft YaHei', cursive;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: var(--font-main);
+  background: linear-gradient(135deg, #fff0f5 0%, #ffe0ec 30%, #ffd6e8 60%, #fff0f5 100%);
+  background-attachment: fixed;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow-x: hidden;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* 动态背景装饰 */
+.bg-decorations {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.floating-heart {
+  position: absolute;
+  font-size: 24px;
+  animation: floatUp linear infinite;
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.floating-star {
+  position: absolute;
+  font-size: 16px;
+  animation: floatUp linear infinite;
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+.floating-circle {
+  position: absolute;
+  border-radius: 50%;
+  background: var(--pink-300);
+  animation: floatUp linear infinite;
+  opacity: 0.15;
+  pointer-events: none;
+}
+
+@keyframes floatUp {
+  0% { transform: translateY(105vh) rotate(0deg) scale(0); opacity: 0; }
+  10% { opacity: 0.5; }
+  50% { opacity: 0.3; }
+  90% { opacity: 0.1; }
+  100% { transform: translateY(-10vh) rotate(360deg) scale(1.5); opacity: 0; }
+}
+
+@keyframes gentleBounce {
+  0%, 100% { transform: translateY(0); }
+  30% { transform: translateY(-12px); }
+  50% { transform: translateY(-5px); }
+  70% { transform: translateY(-8px); }
+}
+
+@keyframes pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+
+@keyframes shimmer {
+  0% { background-position: -200% center; }
+  100% { background-position: 200% center; }
+}
+
+@keyframes wiggle {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-5deg); }
+  75% { transform: rotate(5deg); }
+}
+
+@keyframes popIn {
+  0% { transform: scale(0); opacity: 0; }
+  70% { transform: scale(1.15); }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes slideUp {
+  0% { transform: translateY(40px); opacity: 0; }
+  100% { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes fadeIn {
+  0% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+@keyframes sparkleRotate {
+  0% { transform: rotate(0deg) scale(0); opacity: 0; }
+  50% { opacity: 1; }
+  100% { transform: rotate(180deg) scale(1.2); opacity: 0; }
+}
+
+@keyframes confettiFall {
+  0% { transform: translateY(-100vh) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+}
+
+/* ============================================ */
+/* 主容器                                       */
+/* ============================================ */
+.main-container {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 480px;
+  margin: 20px;
+  padding: 0;
+}
+
+.page {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  animation: slideUp 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.page.active {
+  display: flex;
+}
+
+/* ============================================ */
+/* 卡片                                         */
+/* ============================================ */
+.card {
+  background: rgba(255,255,255,0.85);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-radius: var(--radius);
+  padding: 36px 28px;
+  width: 100%;
+  box-shadow: var(--shadow-lg);
+  border: 2px solid var(--pink-200);
+  position: relative;
+  overflow: hidden;
+}
+
+.card::before {
+  content: '';
+  position: absolute;
+  top: -2px; left: -2px; right: -2px; bottom: -2px;
+  background: linear-gradient(45deg, #ffb6d3, #ff85b3, #ffb6d3, #ffd6e8, #ffb6d3);
+  background-size: 300% 300%;
+  border-radius: calc(var(--radius) + 2px);
+  z-index: -1;
+  animation: shimmer 4s ease infinite;
+  opacity: 0.5;
+}
+
+.card-inner {
+  position: relative;
+  z-index: 1;
+}
+
+/* ============================================ */
+/* 标题样式                                     */
+/* ============================================ */
+.page-title {
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--text-dark);
+  margin-bottom: 8px;
+  line-height: 1.4;
+}
+
+.page-subtitle {
+  font-size: 14px;
+  color: var(--text-mid);
+  margin-bottom: 24px;
+  line-height: 1.6;
+}
+
+.emoji-big {
+  font-size: 72px;
+  margin-bottom: 16px;
+  animation: gentleBounce 2s ease-in-out infinite;
+  display: inline-block;
+}
+
+.emoji-med {
+  font-size: 48px;
+  margin-bottom: 12px;
+  animation: wiggle 3s ease-in-out infinite;
+  display: inline-block;
+}
+
+/* ============================================ */
+/* 按钮样式                                     */
+/* ============================================ */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: none;
+  border-radius: 50px;
+  padding: 14px 36px;
+  font-size: 18px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.23, 1, 0.32, 1);
+  font-family: var(--font-main);
+  outline: none;
+  position: relative;
+  overflow: hidden;
+  letter-spacing: 1px;
+}
+
+.btn:active {
+  transform: scale(0.95);
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #ff85b3, #ff6b9d);
+  color: white;
+  box-shadow: 0 6px 20px rgba(255, 107, 157, 0.4);
+  font-size: 22px;
+  padding: 18px 50px;
+}
+
+.btn-primary:hover {
+  box-shadow: 0 10px 30px rgba(255, 107, 157, 0.55);
+  transform: translateY(-3px);
+}
+
+.btn-primary::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(255,255,255,0.3), rgba(255,255,255,0));
+  border-radius: 50px;
+}
+
+.btn-escape {
+  background: linear-gradient(135deg, #e8d5db, #d4c0c6);
+  color: var(--text-mid);
+  box-shadow: 0 4px 15px rgba(100,80,90,0.2);
+  font-size: 20px;
+  padding: 16px 44px;
+  transition: all 0.1s ease;
+  position: relative;
+}
+
+.btn-escape:hover {
+  box-shadow: 0 6px 20px rgba(100,80,90,0.3);
+}
+
+.btn-small {
+  font-size: 16px;
+  padding: 12px 28px;
+}
+
+.btn-grid-item {
+  background: var(--pink-100);
+  color: var(--text-dark);
+  font-size: 15px;
+  padding: 14px 10px;
+  border-radius: var(--radius-sm);
+  border: 2px solid var(--pink-200);
+  transition: all 0.3s ease;
+  cursor: pointer;
+  text-align: center;
+}
+
+.btn-grid-item:hover {
+  background: var(--pink-300);
+  border-color: var(--pink-400);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 15px rgba(255, 107, 157, 0.25);
+}
+
+.btn-grid-item.selected {
+  background: linear-gradient(135deg, #ff85b3, #ff6b9d);
+  color: white;
+  border-color: var(--pink-500);
+  animation: pulse 1s ease-in-out infinite;
+}
+
+.btn-grid-item .emoji {
+  font-size: 32px;
+  display: block;
+  margin-bottom: 4px;
+}
+
+/* ============================================ */
+/* 按钮容器                                     */
+/* ============================================ */
+.buttons-row {
+  display: flex;
+  gap: 24px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 12px;
+  min-height: 60px;
+}
+
+/* ============================================ */
+/* 日期时间选择器                               */
+/* ============================================ */
+.picker-group {
+  width: 100%;
+  margin-bottom: 20px;
+}
+
+.picker-label {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-mid);
+  margin-bottom: 10px;
+  text-align: left;
+  padding-left: 4px;
+}
+
+.picker-row {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+}
+
+.picker-select {
+  flex: 1;
+  padding: 14px 12px;
+  border: 2px solid var(--pink-200);
+  border-radius: var(--radius-sm);
+  background: var(--pink-100);
+  color: var(--text-dark);
+  font-size: 16px;
+  font-family: var(--font-main);
+  cursor: pointer;
+  outline: none;
+  transition: all 0.3s ease;
+  appearance: none;
+  -webkit-appearance: none;
+  text-align: center;
+  text-align-last: center;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23ff6b9d' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  padding-right: 28px;
+}
+
+.picker-select:focus {
+  border-color: var(--pink-400);
+  box-shadow: 0 0 0 3px rgba(255, 107, 157, 0.15);
+}
+
+/* ============================================ */
+/* 食物网格                                     */
+/* ============================================ */
+.food-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  width: 100%;
+  margin-bottom: 12px;
+}
+
+.custom-input-wrapper {
+  width: 100%;
+  animation: slideUp 0.4s ease;
+  margin-bottom: 12px;
+}
+
+.custom-input {
+  width: 100%;
+  padding: 14px 16px;
+  border: 2px solid var(--pink-300);
+  border-radius: var(--radius-sm);
+  background: var(--pink-100);
+  color: var(--text-dark);
+  font-size: 16px;
+  font-family: var(--font-main);
+  outline: none;
+  transition: all 0.3s ease;
+}
+
+.custom-input:focus {
+  border-color: var(--pink-500);
+  box-shadow: 0 0 0 3px rgba(255, 107, 157, 0.15);
+}
+
+.custom-input::placeholder {
+  color: var(--text-light);
+}
+
+/* ============================================ */
+/* 汇总框                                       */
+/* ============================================ */
+.summary-box {
+  background: var(--pink-100);
+  border: 2px dashed var(--pink-300);
+  border-radius: var(--radius-sm);
+  padding: 14px 18px;
+  font-size: 15px;
+  color: var(--text-dark);
+  margin-bottom: 10px;
+  width: 100%;
+  text-align: left;
+  animation: popIn 0.6s ease;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.summary-box .s-icon {
+  font-size: 24px;
+  flex-shrink: 0;
+}
+
+.summary-box .s-text {
+  line-height: 1.6;
+}
+
+.summary-box .s-label {
+  font-size: 12px;
+  color: var(--text-light);
+  display: block;
+}
+
+.summary-box .s-value {
+  font-weight: 700;
+  font-size: 16px;
+}
+
+.summary-container {
+  width: 100%;
+  margin: 16px 0;
+}
+
+/* ============================================ */
+/* 彩带/纸屑效果                                */
+/* ============================================ */
+.confetti-piece {
+  position: fixed;
+  font-size: 28px;
+  pointer-events: none;
+  z-index: 999;
+  animation: confettiFall linear forwards;
+}
+
+/* ============================================ */
+/* 管理面板                                     */
+/* ============================================ */
+.admin-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.6);
+  z-index: 1000;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(4px);
+}
+
+.admin-overlay.show {
+  display: flex;
+}
+
+.admin-panel {
+  background: var(--white);
+  border-radius: var(--radius);
+  padding: 28px;
+  max-width: 560px;
+  width: 90%;
+  max-height: 80vh;
+  overflow-y: auto;
+  box-shadow: var(--shadow-lg);
+  position: relative;
+}
+
+.admin-panel h2 {
+  font-size: 22px;
+  color: var(--text-dark);
+  margin-bottom: 6px;
+}
+
+.admin-panel .admin-hint {
+  font-size: 13px;
+  color: var(--text-light);
+  margin-bottom: 16px;
+}
+
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  margin-bottom: 16px;
+}
+
+.admin-table th {
+  background: var(--pink-200);
+  color: var(--text-dark);
+  padding: 10px 8px;
+  text-align: left;
+  font-weight: 600;
+  position: sticky;
+  top: 0;
+}
+
+.admin-table td {
+  padding: 10px 8px;
+  border-bottom: 1px solid var(--pink-200);
+  color: var(--text-dark);
+}
+
+.admin-table tr:nth-child(even) {
+  background: var(--pink-100);
+}
+
+.btn-danger {
+  background: linear-gradient(135deg, #ff6b6b, #e05555);
+  color: white;
+  font-size: 14px;
+  padding: 10px 22px;
+}
+
+.btn-danger:hover {
+  box-shadow: 0 6px 20px rgba(255, 107, 107, 0.4);
+  transform: translateY(-2px);
+}
+
+.btn-close {
+  position: absolute;
+  top: 12px;
+  right: 16px;
+  background: none;
+  border: none;
+  font-size: 24px;
+  cursor: pointer;
+  color: var(--text-light);
+  padding: 4px 8px;
+}
+
+.btn-close:hover {
+  color: var(--text-dark);
+}
+
+.admin-trigger {
+  position: fixed;
+  bottom: 16px;
+  right: 16px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 107, 157, 0.2);
+  background: rgba(255,255,255,0.6);
+  cursor: pointer;
+  z-index: 99;
+  font-size: 18px;
+  opacity: 0.4;
+  transition: opacity 0.3s;
+}
+
+.admin-trigger:hover {
+  opacity: 1;
+}
+
+.empty-state {
+  text-align: center;
+  color: var(--text-light);
+  padding: 30px;
+}
+
+/* ============================================ */
+/* 响应式                                       */
+/* ============================================ */
+@media (max-width: 480px) {
+  .card {
+    padding: 24px 18px;
+  }
+  .page-title {
+    font-size: 23px;
+  }
+  .btn-primary {
+    font-size: 18px;
+    padding: 15px 40px;
+  }
+  .btn-escape {
+    font-size: 17px;
+    padding: 13px 34px;
+  }
+  .food-grid {
+    gap: 8px;
+  }
+  .btn-grid-item {
+    font-size: 13px;
+    padding: 12px 6px;
+  }
+  .btn-grid-item .emoji {
+    font-size: 24px;
+  }
+  .emoji-big {
+    font-size: 56px;
+  }
+}
+
+/* 触摸设备适配 */
+@media (hover: none) and (pointer: coarse) {
+  .btn-escape {
+    position: relative !important;
+    animation: wiggle 1s ease-in-out infinite !important;
+  }
+}
+
+/* ============================================ */
+/* 鼠标爱心拖尾                                 */
+/* ============================================ */
+.cursor-heart {
+  position: fixed;
+  pointer-events: none;
+  z-index: 9998;
+  font-size: 18px;
+  animation: heartTrail 1s ease-out forwards;
+}
+
+@keyframes heartTrail {
+  0% { opacity: 0.8; transform: translate(0, 0) scale(1) rotate(0deg); }
+  100% { opacity: 0; transform: translate(var(--tx), var(--ty)) scale(0.3) rotate(var(--tr)); }
+}
+
+/* ============================================ */
+/* 页面进度指示器                               */
+/* ============================================ */
+.page-dots {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  margin-bottom: 20px;
+}
+
+.page-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--pink-200);
+  transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+  cursor: default;
+}
+
+.page-dot.active {
+  background: var(--pink-500);
+  box-shadow: 0 0 12px rgba(255, 107, 157, 0.6);
+  width: 28px;
+  border-radius: 5px;
+}
+
+.page-dot.done {
+  background: var(--pink-400);
+}
+
+/* ============================================ */
+/* 愿意按钮发光特效                             */
+/* ============================================ */
+.btn-primary {
+  animation: glowPulse 2s ease-in-out infinite;
+}
+
+@keyframes glowPulse {
+  0%, 100% { box-shadow: 0 6px 20px rgba(255, 107, 157, 0.4); }
+  50% { box-shadow: 0 8px 36px rgba(255, 107, 157, 0.7), 0 0 60px rgba(255, 133, 179, 0.3); }
+}
+
+/* ============================================ */
+/* 页面切换过渡优化                             */
+/* ============================================ */
+.page {
+  transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.page:not(.active) {
+  pointer-events: none;
+  position: absolute;
+  opacity: 0;
+  transform: scale(0.95);
+}
+
+/* Toast 提示 */
+.toast {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--pink-500);
+  color: white;
+  padding: 12px 24px;
+  border-radius: 50px;
+  font-size: 14px;
+  font-weight: 600;
+  z-index: 10000;
+  animation: slideUp 0.4s ease, slideUp 0.4s ease reverse forwards 2s;
+  box-shadow: 0 8px 24px rgba(255, 107, 157, 0.4);
+}
+</style>
+</head>
+<body>
+
+<!-- 背景装饰 -->
+<div class="bg-decorations" id="bgDecorations"></div>
+
+<!-- 彩带容器 -->
+<div id="confettiContainer"></div>
+
+<!-- ============================================ -->
+<!-- 主容器                                       -->
+<!-- ============================================ -->
+<div class="main-container">
+
+  <!-- ======== 第1页：约会邀请 ======== -->
+  <div class="page active" id="page1">
+    <div class="page-dots">
+      <div class="page-dot active"></div><div class="page-dot"></div><div class="page-dot"></div><div class="page-dot"></div><div class="page-dot"></div>
+    </div>
+    <div class="card">
+      <div class="card-inner">
+        <div class="emoji-big">💌</div>
+        <h1 class="page-title">可以跟我约会嘛？</h1>
+        <p class="page-subtitle">我攒了好多好多浪漫<br>只想跟你分享 💕</p>
+        <div class="buttons-row">
+          <button class="btn btn-primary" id="btnYes" onclick="goToPage2()">
+            💖 愿意
+          </button>
+          <button class="btn btn-escape" id="btnNo">
+            不愿意 😅
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======== 第2页：惊讶反应 ======== -->
+  <div class="page" id="page2">
+    <div class="page-dots">
+      <div class="page-dot done"></div><div class="page-dot active"></div><div class="page-dot"></div><div class="page-dot"></div><div class="page-dot"></div>
+    </div>
+    <div class="card">
+      <div class="card-inner">
+        <div class="emoji-big">😭</div>
+        <h1 class="page-title">等下，你真点了愿意？😭</h1>
+        <p class="page-subtitle">我都准备做好被你拒绝了😭</p>
+        <button class="btn btn-primary" onclick="goToPage3()">
+          💗 好啦好啦
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======== 第3页：时间选择 ======== -->
+  <div class="page" id="page3">
+    <div class="page-dots">
+      <div class="page-dot done"></div><div class="page-dot done"></div><div class="page-dot active"></div><div class="page-dot"></div><div class="page-dot"></div>
+    </div>
+    <div class="card">
+      <div class="card-inner">
+        <div class="emoji-med">😉</div>
+        <h1 class="page-title">所以...你什么时候有空？</h1>
+        <p class="page-subtitle">挑一个属于我们的日子吧 ✨</p>
+
+        <!-- 日期选择 -->
+        <div class="picker-group">
+          <div class="picker-label">📅 选一天</div>
+          <div class="picker-row">
+            <select class="picker-select" id="selYear"></select>
+            <select class="picker-select" id="selMonth"></select>
+            <select class="picker-select" id="selDay"></select>
+          </div>
+        </div>
+
+        <!-- 时间选择 -->
+        <div class="picker-group">
+          <div class="picker-label">⏰ 选时间</div>
+          <div class="picker-row">
+            <select class="picker-select" id="selHour"></select>
+            <span style="align-self:center;font-size:20px;color:var(--pink-400);font-weight:700;">:</span>
+            <select class="picker-select" id="selMinute"></select>
+          </div>
+        </div>
+
+        <button class="btn btn-primary btn-small" onclick="goToPage4()">
+          💝 确定啦
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======== 第4页：食物选择 ======== -->
+  <div class="page" id="page4">
+    <div class="page-dots">
+      <div class="page-dot done"></div><div class="page-dot done"></div><div class="page-dot done"></div><div class="page-dot active"></div><div class="page-dot"></div>
+    </div>
+    <div class="card">
+      <div class="card-inner">
+        <div class="emoji-med">🍽️</div>
+        <h1 class="page-title">我们去吃什么？</h1>
+        <p class="page-subtitle">挑你最喜欢的～我都陪你 💕</p>
+
+        <!-- 九宫格 -->
+        <div class="food-grid" id="foodGrid">
+          <button class="btn btn-grid-item" data-food="披萨" onclick="selectFood(this, '披萨')">
+            <span class="emoji">🍕</span>披萨
+          </button>
+          <button class="btn btn-grid-item" data-food="日料" onclick="selectFood(this, '日料')">
+            <span class="emoji">🍣</span>日料
+          </button>
+          <button class="btn btn-grid-item" data-food="火锅" onclick="selectFood(this, '火锅')">
+            <span class="emoji">🍲</span>火锅
+          </button>
+          <button class="btn btn-grid-item" data-food="烤肉" onclick="selectFood(this, '烤肉')">
+            <span class="emoji">🥩</span>烤肉
+          </button>
+          <button class="btn btn-grid-item" data-food="拉面" onclick="selectFood(this, '拉面')">
+            <span class="emoji">🍜</span>拉面
+          </button>
+          <button class="btn btn-grid-item" data-food="早茶" onclick="selectFood(this, '早茶')">
+            <span class="emoji">🫖</span>早茶
+          </button>
+          <button class="btn btn-grid-item" data-food="麻辣烫" onclick="selectFood(this, '麻辣烫')">
+            <span class="emoji">🌶️</span>麻辣烫
+          </button>
+          <button class="btn btn-grid-item" data-food="烧烤" onclick="selectFood(this, '烧烤')">
+            <span class="emoji">🍖</span>烧烤
+          </button>
+          <button class="btn btn-grid-item" data-food="其他" onclick="selectFood(this, '其他')">
+            <span class="emoji">✨</span>其他
+          </button>
+        </div>
+
+        <!-- 自定义输入 -->
+        <div class="custom-input-wrapper" id="customFoodWrapper" style="display:none;">
+          <input class="custom-input" id="customFoodInput" placeholder="请输入你想吃的～🍴" maxlength="30">
+        </div>
+
+        <button class="btn btn-primary btn-small" onclick="goToPage5()">
+          💝 确定啦
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======== 第5页：确认汇总 ======== -->
+  <div class="page" id="page5">
+    <div class="page-dots">
+      <div class="page-dot done"></div><div class="page-dot done"></div><div class="page-dot done"></div><div class="page-dot done"></div><div class="page-dot active"></div>
+    </div>
+    <div class="card">
+      <div class="card-inner">
+        <div class="emoji-big">💖</div>
+        <h1 class="page-title">真开心你没有拒绝～</h1>
+        <p class="page-subtitle" id="summarySubtitle">我会准时来接你！🚗💨</p>
+
+        <div class="summary-container" id="summaryContainer"></div>
+
+        <button class="btn btn-primary" onclick="copyResults()" style="font-size:16px;padding:12px 28px;margin-top:8px;">
+          📋 复制结果发给我
+        </button>
+
+        <p style="font-size:18px;margin-top:8px;color:var(--pink-500);animation: gentleBounce 1.5s ease-in-out infinite;">
+          💕 期待我们的约会！
+        </p>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ============================================ -->
+<!-- 管理面板触发器                               -->
+<!-- ============================================ -->
+<button class="admin-trigger" id="adminTrigger" title="管理">🔑</button>
+
+<!-- 管理面板 -->
+<div class="admin-overlay" id="adminOverlay">
+  <div class="admin-panel">
+    <button class="btn-close" onclick="closeAdmin()">✕</button>
+    <h2>📋 约会记录</h2>
+    <p class="admin-hint">仅你可见 · 对方看不到这些记录 · 按 <code>Ctrl+Shift+A</code> 打开</p>
+    <div id="adminContent">
+      <div class="empty-state">🥺 还没有记录呢～</div>
+    </div>
+    <button class="btn btn-danger" onclick="clearRecords()" style="margin-top:12px;">
+      🗑️ 一键清除记录
+    </button>
+  </div>
+</div>
+
+<!-- ============================================ -->
+<!-- JavaScript                                   -->
+<!-- ============================================ -->
+<script>
+// ============================================
+// 音效引擎 (Web Audio API)
+// ============================================
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let audioCtx = null;
+
+function initAudio() {
+  if (!audioCtx) {
+    audioCtx = new AudioCtx();
+  }
+  if (audioCtx.state === 'suspended') {
+    audioCtx.resume();
+  }
+}
+
+function playNote(freq, type = 'sine', duration = 0.15, volume = 0.3) {
+  if (!audioCtx) return;
+  try {
+    const t = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, t);
+    gain.gain.setValueAtTime(volume, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + duration);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(t);
+    osc.stop(t + duration);
+  } catch(e) { /* 静默处理 */ }
+}
+
+function sfxClick() {
+  playNote(880, 'sine', 0.1, 0.2);
+  setTimeout(() => playNote(1100, 'sine', 0.08, 0.15), 60);
+}
+
+function sfxSuccess() {
+  const notes = [523, 659, 784, 1047];
+  notes.forEach((f, i) => {
+    setTimeout(() => playNote(f, 'triangle', 0.2, 0.2), i * 100);
+  });
+}
+
+function sfxPop() {
+  playNote(600, 'sine', 0.08, 0.15);
+  setTimeout(() => playNote(900, 'sine', 0.06, 0.12), 50);
+}
+
+function sfxEscape() {
+  playNote(200, 'square', 0.12, 0.08);
+  setTimeout(() => playNote(150, 'square', 0.12, 0.06), 80);
+}
+
+function sfxConfetti() {
+  const notes = [784, 880, 1047, 1175, 1319, 1568];
+  notes.forEach((f, i) => {
+    setTimeout(() => playNote(f, 'triangle', 0.25, 0.15), i * 60);
+  });
+}
+
+// ============================================
+// 背景装饰生成
+// ============================================
+function createBgDecorations() {
+  const container = document.getElementById('bgDecorations');
+  const hearts = ['💕', '💖', '💗', '💝', '✨', '🌸', '💮', '🩷', '🎀', '💫'];
+  const stars = ['✦', '✧', '⋆', '·', '˚', '✿'];
+
+  // 浮动爱心
+  for (let i = 0; i < 20; i++) {
+    const el = document.createElement('span');
+    el.className = 'floating-heart';
+    el.textContent = hearts[Math.floor(Math.random() * hearts.length)];
+    el.style.left = Math.random() * 95 + '%';
+    el.style.fontSize = (14 + Math.random() * 28) + 'px';
+    el.style.animationDuration = (8 + Math.random() * 14) + 's';
+    el.style.animationDelay = Math.random() * 10 + 's';
+    container.appendChild(el);
+  }
+
+  // 浮动星点
+  for (let i = 0; i < 15; i++) {
+    const el = document.createElement('span');
+    el.className = 'floating-star';
+    el.textContent = stars[Math.floor(Math.random() * stars.length)];
+    el.style.left = Math.random() * 95 + '%';
+    el.style.fontSize = (10 + Math.random() * 18) + 'px';
+    el.style.animationDuration = (6 + Math.random() * 12) + 's';
+    el.style.animationDelay = Math.random() * 12 + 's';
+    container.appendChild(el);
+  }
+
+  // 浮动圆点
+  for (let i = 0; i < 10; i++) {
+    const el = document.createElement('div');
+    el.className = 'floating-circle';
+    const size = 20 + Math.random() * 50;
+    el.style.width = size + 'px';
+    el.style.height = size + 'px';
+    el.style.left = Math.random() * 90 + '%';
+    el.style.animationDuration = (10 + Math.random() * 15) + 's';
+    el.style.animationDelay = Math.random() * 15 + 's';
+    container.appendChild(el);
+  }
+}
+
+// ============================================
+// 纸屑/彩带效果
+// ============================================
+function spawnConfetti(count = 50) {
+  const container = document.getElementById('confettiContainer');
+  const emojis = ['💖', '💕', '💗', '✨', '🌸', '🎀', '💝', '🩷', '🌟', '💫', '🎉', '🥰'];
+
+  for (let i = 0; i < count; i++) {
+    const el = document.createElement('span');
+    el.className = 'confetti-piece';
+    el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+    el.style.left = Math.random() * 100 + '%';
+    el.style.top = -(Math.random() * 30) + 'px';
+    el.style.fontSize = (18 + Math.random() * 32) + 'px';
+    el.style.animationDuration = (2 + Math.random() * 3) + 's';
+    el.style.animationDelay = Math.random() * 0.8 + 's';
+    container.appendChild(el);
+
+    // 自动清理
+    setTimeout(() => el.remove(), 4000);
+  }
+}
+
+// ============================================
+// 爱心拖尾特效
+// ============================================
+let mouseX = 0, mouseY = 0;
+let heartTrailThrottle = 0;
+
+document.addEventListener('mousemove', (e) => {
+  mouseX = e.clientX;
+  mouseY = e.clientY;
+});
+
+function spawnHeartTrail(x, y) {
+  const now = Date.now();
+  if (now - heartTrailThrottle < 80) return;
+  heartTrailThrottle = now;
+
+  const el = document.createElement('span');
+  el.className = 'cursor-heart';
+  const hearts = ['💕', '💖', '💗', '💝', '✨', '🩷'];
+  el.textContent = hearts[Math.floor(Math.random() * hearts.length)];
+  el.style.left = x + 'px';
+  el.style.top = y + 'px';
+  el.style.setProperty('--tx', (Math.random() - 0.5) * 60 + 'px');
+  el.style.setProperty('--ty', -(20 + Math.random() * 40) + 'px');
+  el.style.setProperty('--tr', (Math.random() - 0.5) * 60 + 'deg');
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 1000);
+}
+
+document.addEventListener('mousemove', (e) => {
+  spawnHeartTrail(e.clientX, e.clientY);
+});
+
+// ============================================
+// 页面进度指示器
+// ============================================
+function updatePageDots(currentPage) {
+  const dots = document.querySelectorAll('.page-dot');
+  dots.forEach((dot, i) => {
+    dot.classList.remove('active', 'done');
+    if (i + 1 === currentPage) dot.classList.add('active');
+    else if (i + 1 < currentPage) dot.classList.add('done');
+  });
+}
+
+// ============================================
+// Toast 提示
+// ============================================
+function showToast(msg) {
+  const existing = document.querySelector('.toast');
+  if (existing) existing.remove();
+
+  const toast = document.createElement('div');
+  toast.className = 'toast';
+  toast.textContent = msg;
+  document.body.appendChild(toast);
+  setTimeout(() => toast.remove(), 2500);
+}
+
+// ============================================
+// 状态管理
+// ============================================
+const state = {
+  dateInfo: { year: '', month: '', day: '' },
+  timeInfo: { hour: '', minute: '' },
+  food: '',
+  noAttempts: 0,
+};
+
+const noTexts = [
+  '不愿意 😅',
+  '不要 😳',
+  '别嘛 🥺',
+  '求你啦 😢',
+  '不要哇 😭',
+  '呜呜呜 💔',
+  '再想想嘛 🥹',
+  '别这样 😿',
+  '点点愿意嘛 💕',
+  '哼！不许点 😤',
+  '我真的会哭 😭',
+  '就答应嘛 🥺',
+];
+
+// ============================================
+// 页面切换
+// ============================================
+function switchPage(fromId, toId) {
+  initAudio();
+  const from = document.getElementById(fromId);
+  const to = document.getElementById(toId);
+
+  from.classList.remove('active');
+  to.classList.add('active');
+
+  // 滚动到顶部
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+
+  // 重新触发进入动画
+  to.style.animation = 'none';
+  to.offsetHeight; // reflow
+  to.style.animation = 'slideUp 0.5s cubic-bezier(0.23, 1, 0.32, 1)';
+}
+
+function goToPage2() {
+  sfxSuccess();
+  spawnConfetti(40);
+  switchPage('page1', 'page2');
+  updatePageDots(2);
+  saveRecordWithState('点击了愿意');
+}
+
+function goToPage3() {
+  sfxClick();
+  switchPage('page2', 'page3');
+  updatePageDots(3);
+  initDatePickers();
+}
+
+function goToPage4() {
+  // 收集时间信息
+  state.dateInfo.year = document.getElementById('selYear').value;
+  state.dateInfo.month = document.getElementById('selMonth').value;
+  state.dateInfo.day = document.getElementById('selDay').value;
+  state.timeInfo.hour = document.getElementById('selHour').value;
+  state.timeInfo.minute = document.getElementById('selMinute').value;
+
+  sfxClick();
+  spawnConfetti(30);
+  switchPage('page3', 'page4');
+  updatePageDots(4);
+}
+
+function goToPage5() {
+  // 收集食物信息
+  const customInput = document.getElementById('customFoodInput').value.trim();
+  state.food = state.food === '其他' && customInput ? `其他: ${customInput}` : state.food;
+
+  if (!state.food) {
+    showToast('🥺 选一个你想吃的嘛～');
+    sfxEscape();
+    // 抖动确定按钮
+    const btn = document.querySelector('#page4 .btn-primary');
+    btn.style.animation = 'none';
+    btn.offsetHeight;
+    btn.style.animation = 'wiggle 0.5s ease';
+    return;
+  }
+
+  // 渲染汇总
+  renderSummary();
+
+  sfxConfetti();
+  spawnConfetti(60);
+  switchPage('page4', 'page5');
+  updatePageDots(5);
+
+  // 保存完整记录
+  saveFullRecord();
+}
+
+// ============================================
+// 逃跑按钮逻辑 — 在附近跳动，始终可见，永远点不到
+// ============================================
+function initEscapeButton() {
+  const btn = document.getElementById('btnNo');
+  const yesBtn = document.getElementById('btnYes');
+  let rafId = null;
+  let cursorX = -9999;
+  let cursorY = -9999;
+  let isRunning = false;
+
+  // ★ 活动区域：以"愿意"按钮为中心的一个矩形框
+  //   按钮只在这个框内跳动，不会飞出屏幕角落
+  const PLAY_MARGIN = 160;  // 活动区域边界宽度
+
+  const DETECT_RADIUS = 180; // 鼠标进入此范围就开始躲
+  const JUMP_DIST = 140;     // 每次跳的距离
+
+  // 计算活动区域（以按钮行中心为基准）
+  function getPlayBounds() {
+    const yesRect = yesBtn.getBoundingClientRect();
+    const btnW = btn.offsetWidth || 110;
+    const btnH = btn.offsetHeight || 48;
+
+    // 以"愿意"按钮右边区域为中心的活动范围
+    const centerX = yesRect.right + 120; // 两个按钮之间的区域
+    const centerY = yesRect.top + yesRect.height / 2;
+
+    return {
+      minX: Math.max(10, yesRect.left - 80),
+      maxX: Math.min(window.innerWidth - btnW - 10, yesRect.right + 350),
+      minY: Math.max(10, yesRect.top - 150),
+      maxY: Math.min(window.innerHeight - btnH - 10, yesRect.bottom + 150),
+      centerX: centerX,
+      centerY: centerY,
+      btnW: btnW,
+      btnH: btnH,
+    };
+  }
+
+  // 在活动区域内跳到一个远离鼠标的位置
+  function jumpAway() {
+    const bounds = getPlayBounds();
+    const rect = btn.getBoundingClientRect();
+    const btnW = rect.width || bounds.btnW;
+    const btnH = rect.height || bounds.btnH;
+
+    const btnCX = rect.left + btnW / 2;
+    const btnCY = rect.top + btnH / 2;
+
+    // 计算远离鼠标的方向
+    const angle = Math.atan2(btnCY - cursorY, btnCX - cursorX);
+    // 加一些随机偏转，让跳动更活泼
+    const jitter = (Math.random() - 0.5) * 1.2; // ±约35度
+    const jumpAngle = angle + jitter;
+    const dist = JUMP_DIST + Math.random() * 60;
+
+    let nx = rect.left + Math.cos(jumpAngle) * dist;
+    let ny = rect.top + Math.sin(jumpAngle) * dist;
+
+    // ★ 严格限制在活动区域内
+    nx = Math.max(bounds.minX, Math.min(nx, bounds.maxX));
+    ny = Math.max(bounds.minY, Math.min(ny, bounds.maxY));
+
+    // 如果被边界卡住了，换个方向再跳
+    if (Math.abs(nx - rect.left) < 20 && Math.abs(ny - rect.top) < 20) {
+      const altAngle = angle + Math.PI / 2 * (Math.random() > 0.5 ? 1 : -1);
+      nx = rect.left + Math.cos(altAngle) * (dist * 1.3);
+      ny = rect.top + Math.sin(altAngle) * (dist * 1.3);
+      nx = Math.max(bounds.minX, Math.min(nx, bounds.maxX));
+      ny = Math.max(bounds.minY, Math.min(ny, bounds.maxY));
+    }
+
+    btn.style.position = 'fixed';
+    btn.style.left = nx + 'px';
+    btn.style.top = ny + 'px';
+    btn.style.zIndex = '100';
+  }
+
+  // 更新按钮文字
+  function updateText() {
+    state.noAttempts++;
+    const textIndex = state.noAttempts % noTexts.length;
+    btn.textContent = noTexts[textIndex];
+
+    // 抖动动画
+    btn.style.animation = 'none';
+    btn.offsetHeight;
+    btn.style.animation = 'wiggle 0.3s ease';
+  }
+
+  // ★ 核心循环：每帧检测鼠标位置，靠近就跳走
+  function evadeLoop() {
+    if (!isRunning) return;
+
+    const rect = btn.getBoundingClientRect();
+    const btnCX = rect.left + rect.width / 2;
+    const btnCY = rect.top + rect.height / 2;
+    const dist = Math.hypot(btnCX - cursorX, btnCY - cursorY);
+
+    if (dist < DETECT_RADIUS) {
+      jumpAway();
+      updateText();
+      sfxEscape();
+    }
+
+    rafId = requestAnimationFrame(evadeLoop);
+  }
+
+  // 追踪鼠标/手指
+  function trackPointer(e) {
+    cursorX = e.clientX;
+    cursorY = e.clientY;
+    spawnHeartTrail(e.clientX, e.clientY);
+  }
+
+  function trackTouch(e) {
+    if (e.touches.length > 0) {
+      cursorX = e.touches[0].clientX;
+      cursorY = e.touches[0].clientY;
+    }
+  }
+
+  // ====== 多层拦截确保永远点不到 ======
+
+  // pointerdown 捕获阶段拦截
+  btn.addEventListener('pointerdown', function(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    jumpAway();
+    updateText();
+    sfxEscape();
+    return false;
+  }, true);
+
+  // 鼠标进入按钮区域就跳走
+  btn.addEventListener('pointerenter', function(e) {
+    jumpAway();
+    updateText();
+    sfxEscape();
+  });
+
+  btn.addEventListener('pointerover', function(e) {
+    jumpAway();
+  });
+
+  // click 兜底
+  btn.addEventListener('click', function(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    jumpAway();
+    updateText();
+    sfxEscape();
+    return false;
+  }, true);
+
+  // 移动端
+  btn.addEventListener('touchstart', function(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    jumpAway();
+    updateText();
+    sfxEscape();
+    return false;
+  }, { passive: false, capture: true });
+
+  // ====== 启动/停止 ======
+  function start() {
+    if (isRunning) return;
+    isRunning = true;
+    cursorX = -9999;
+    cursorY = -9999;
+
+    // 重置按钮外观和位置
+    btn.style.position = '';
+    btn.style.left = '';
+    btn.style.top = '';
+    btn.style.zIndex = '';
+    btn.style.transform = '';
+    btn.style.opacity = '';
+    btn.style.animation = '';
+    btn.textContent = '不愿意 😅';
+
+    document.addEventListener('mousemove', trackPointer);
+    document.addEventListener('touchmove', trackTouch, { passive: true });
+    document.addEventListener('touchstart', globalTouchGuard, { passive: false, capture: true });
+    rafId = requestAnimationFrame(evadeLoop);
+  }
+
+  function stop() {
+    isRunning = false;
+    if (rafId) cancelAnimationFrame(rafId);
+    rafId = null;
+    document.removeEventListener('mousemove', trackPointer);
+    document.removeEventListener('touchmove', trackTouch);
+    document.removeEventListener('touchstart', globalTouchGuard, { capture: true });
+  }
+
+  // 全局移动端守卫：触摸靠近按钮就跳
+  function globalTouchGuard(e) {
+    if (!document.getElementById('page1').classList.contains('active')) return;
+    if (e.target === btn || btn.contains(e.target)) return;
+
+    const touch = e.touches[0];
+    if (!touch) return;
+
+    const rect = btn.getBoundingClientRect();
+    const btnCX = rect.left + rect.width / 2;
+    const btnCY = rect.top + rect.height / 2;
+    const dist = Math.hypot(btnCX - touch.clientX, btnCY - touch.clientY);
+
+    if (dist < DETECT_RADIUS) {
+      jumpAway();
+      updateText();
+      sfxEscape();
+    }
+  }
+
+  // 监听页面切换
+  function onPageChange() {
+    const page1 = document.getElementById('page1');
+    if (page1.classList.contains('active')) {
+      start();
+    } else {
+      stop();
+    }
+  }
+
+  const pageObserver = new MutationObserver(onPageChange);
+  const page1 = document.getElementById('page1');
+  pageObserver.observe(page1, { attributes: true, attributeFilter: ['class'] });
+
+  if (page1.classList.contains('active')) {
+    start();
+  }
+
+  // 窗口大小变化时重新限制按钮在活动区域内
+  window.addEventListener('resize', () => {
+    if (!isRunning) return;
+    const bounds = getPlayBounds();
+    const rect = btn.getBoundingClientRect();
+    if (rect.left < bounds.minX) btn.style.left = bounds.minX + 'px';
+    if (rect.left > bounds.maxX) btn.style.left = bounds.maxX + 'px';
+    if (rect.top < bounds.minY) btn.style.top = bounds.minY + 'px';
+    if (rect.top > bounds.maxY) btn.style.top = bounds.maxY + 'px';
+  });
+}
+
+// ============================================
+// 日期时间选择器初始化
+// ============================================
+function initDatePickers() {
+  const now = new Date();
+  const yearSel = document.getElementById('selYear');
+  const monthSel = document.getElementById('selMonth');
+  const daySel = document.getElementById('selDay');
+  const hourSel = document.getElementById('selHour');
+  const minuteSel = document.getElementById('selMinute');
+
+  // 年份：当前年到未来2年
+  yearSel.innerHTML = '';
+  for (let y = now.getFullYear(); y <= now.getFullYear() + 2; y++) {
+    const opt = document.createElement('option');
+    opt.value = y;
+    opt.textContent = y + '年';
+    yearSel.appendChild(opt);
+  }
+
+  // 月份
+  monthSel.innerHTML = '';
+  for (let m = 1; m <= 12; m++) {
+    const opt = document.createElement('option');
+    opt.value = m;
+    opt.textContent = m + '月';
+    if (m === now.getMonth() + 1) opt.selected = true;
+    monthSel.appendChild(opt);
+  }
+
+  function updateDays() {
+    const year = parseInt(yearSel.value);
+    const month = parseInt(monthSel.value);
+    const daysInMonth = new Date(year, month, 0).getDate();
+    const currentDay = parseInt(daySel.value) || now.getDate();
+
+    daySel.innerHTML = '';
+    for (let d = 1; d <= daysInMonth; d++) {
+      const opt = document.createElement('option');
+      opt.value = d;
+      opt.textContent = d + '日';
+      if (d === Math.min(currentDay, daysInMonth)) opt.selected = true;
+      daySel.appendChild(opt);
+    }
+  }
+
+  yearSel.addEventListener('change', updateDays);
+  monthSel.addEventListener('change', updateDays);
+  updateDays();
+
+  // 小时：0-23
+  hourSel.innerHTML = '';
+  for (let h = 0; h < 24; h++) {
+    const opt = document.createElement('option');
+    opt.value = h;
+    opt.textContent = String(h).padStart(2, '0') + ':00';
+    if (h === 18) opt.selected = true;
+    hourSel.appendChild(opt);
+  }
+
+  // 分钟：每10分钟一档
+  minuteSel.innerHTML = '';
+  ['00', '10', '20', '30', '40', '50'].forEach(m => {
+    const opt = document.createElement('option');
+    opt.value = m;
+    opt.textContent = m;
+    minuteSel.appendChild(opt);
+  });
+}
+
+// ============================================
+// 食物选择
+// ============================================
+function selectFood(btn, foodName) {
+  initAudio();
+  sfxPop();
+
+  // 移除所有选中
+  document.querySelectorAll('#foodGrid .btn-grid-item').forEach(b => {
+    b.classList.remove('selected');
+  });
+
+  // 选中当前
+  btn.classList.add('selected');
+  state.food = foodName;
+
+  // 显示/隐藏自定义输入
+  const wrapper = document.getElementById('customFoodWrapper');
+  if (foodName === '其他') {
+    wrapper.style.display = 'block';
+    document.getElementById('customFoodInput').focus();
+  } else {
+    wrapper.style.display = 'none';
+    document.getElementById('customFoodInput').value = '';
+  }
+
+  // 按钮弹跳动画
+  btn.style.animation = 'none';
+  btn.offsetHeight;
+  btn.style.animation = 'popIn 0.4s ease';
+}
+
+// ============================================
+// 汇总渲染
+// ============================================
+function renderSummary() {
+  const { dateInfo, timeInfo, food } = state;
+  const container = document.getElementById('summaryContainer');
+  const subtitle = document.getElementById('summarySubtitle');
+
+  const dateStr = `${dateInfo.year}年${dateInfo.month}月${dateInfo.day}日`;
+  const hour = String(timeInfo.hour).padStart(2, '0');
+  const timeStr = `${hour}:${timeInfo.minute}`;
+
+  // 更新小字
+  subtitle.textContent = `📝 ${dateStr} ${timeStr} 一起去吃${food}～我会准时来接你！🚗💨`;
+
+  container.innerHTML = `
+    <div class="summary-box" style="animation-delay:0.1s">
+      <span class="s-icon">📅</span>
+      <span class="s-text">
+        <span class="s-label">约会日期</span>
+        <span class="s-value">${dateStr}</span>
+      </span>
+    </div>
+    <div class="summary-box" style="animation-delay:0.3s">
+      <span class="s-icon">⏰</span>
+      <span class="s-text">
+        <span class="s-label">见面时间</span>
+        <span class="s-value">${timeStr}</span>
+      </span>
+    </div>
+    <div class="summary-box" style="animation-delay:0.5s">
+      <span class="s-icon">🍽️</span>
+      <span class="s-text">
+        <span class="s-label">想吃的美食</span>
+        <span class="s-value">${food}</span>
+      </span>
+    </div>
+  `;
+}
+
+// ============================================
+// 复制结果到剪贴板
+// ============================================
+function copyResults() {
+  const { dateInfo, timeInfo, food } = state;
+  const dateStr = `${dateInfo.year}年${dateInfo.month}月${dateInfo.day}日`;
+  const hour = String(timeInfo.hour).padStart(2, '0');
+  const timeStr = `${hour}:${timeInfo.minute}`;
+
+  const msg = `💕 约会确认啦！
+
+📅 日期：${dateStr}
+⏰ 时间：${timeStr}
+🍽️ 美食：${food}
+
+——来自约会邀请小网站 💖`;
+
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(msg).then(() => {
+      showToast('✅ 已复制！快粘贴发给TA吧～');
+      sfxSuccess();
+      spawnConfetti(20);
+    }).catch(() => {
+      fallbackCopy(msg);
+    });
+  } else {
+    fallbackCopy(msg);
+  }
+}
+
+function fallbackCopy(text) {
+  const textarea = document.createElement('textarea');
+  textarea.value = text;
+  textarea.style.position = 'fixed';
+  textarea.style.left = '-9999px';
+  textarea.style.top = '-9999px';
+  document.body.appendChild(textarea);
+  textarea.focus();
+  textarea.select();
+  try {
+    document.execCommand('copy');
+    showToast('✅ 已复制！快粘贴发给TA吧～');
+    sfxSuccess();
+    spawnConfetti(20);
+  } catch(e) {
+    showToast('😅 复制失败，请截图发给我吧～');
+  }
+  document.body.removeChild(textarea);
+}
+
+// ============================================
+// 记录存储 (localStorage)
+// ============================================
+const STORAGE_KEY = 'dating_app_records';
+
+function getRecords() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch(e) {
+    return [];
+  }
+}
+
+function saveRecords(records) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+  } catch(e) {
+    console.warn('存储空间不足');
+  }
+}
+
+function saveRecordWithState(action) {
+  const records = getRecords();
+  records.push({
+    id: Date.now(),
+    time: new Date().toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai', hour12: false }),
+    timestamp: Date.now(),
+    action: action,
+    page: '第1页',
+    userAgent: navigator.userAgent.substring(0, 100),
+  });
+  saveRecords(records);
+}
+
+function saveFullRecord() {
+  const records = getRecords();
+  // 移除之前的部分记录，用完整记录替换
+  const filtered = records.filter(r => r.page !== '第1页');
+
+  const { dateInfo, timeInfo, food } = state;
+  const dateStr = `${dateInfo.year}年${dateInfo.month}月${dateInfo.day}日`;
+  const timeStr = `${String(timeInfo.hour).padStart(2, '0')}:${timeInfo.minute}`;
+
+  filtered.push({
+    id: Date.now(),
+    recordedAt: new Date().toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai', hour12: false }),
+    timestamp: Date.now(),
+    action: '完整提交',
+    page: '完成',
+    selectedDate: dateStr,
+    selectedTime: timeStr,
+    food: food,
+    noAttempts: state.noAttempts,
+  });
+  saveRecords(filtered);
+}
+
+function clearRecords() {
+  initAudio();
+  if (confirm('确定要清除所有约会记录吗？此操作不可恢复哦～')) {
+    localStorage.removeItem(STORAGE_KEY);
+    sfxPop();
+    renderAdminPanel();
+  }
+}
+
+// ============================================
+// 管理面板
+// ============================================
+function openAdmin() {
+  initAudio();
+  renderAdminPanel();
+  document.getElementById('adminOverlay').classList.add('show');
+}
+
+function closeAdmin() {
+  document.getElementById('adminOverlay').classList.remove('show');
+}
+
+function renderAdminPanel() {
+  const records = getRecords();
+  const container = document.getElementById('adminContent');
+
+  if (records.length === 0) {
+    container.innerHTML = '<div class="empty-state">🥺 还没有记录呢～</div>';
+    return;
+  }
+
+  // 按时间倒序
+  const sorted = [...records].reverse();
+
+  let html = `
+    <div style="margin-bottom:8px;color:var(--text-mid);font-size:13px;">
+      共 <strong>${records.length}</strong> 条记录
+    </div>
+    <div style="max-height:400px;overflow-y:auto;">
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th>时间</th>
+          <th>页面</th>
+          <th>日期选择</th>
+          <th>时间选择</th>
+          <th>美食选择</th>
+          <th>逃跑次数</th>
+        </tr>
+      </thead>
+      <tbody>
+  `;
+
+  sorted.forEach(r => {
+    html += `
+      <tr>
+        <td>${r.recordedAt || r.time || '-'}</td>
+        <td>${r.page || '-'}</td>
+        <td>${r.selectedDate || r.date || '-'}</td>
+        <td>${r.selectedTime || r.time || '-'}</td>
+        <td>${r.food || '-'}</td>
+        <td>${r.noAttempts ?? '-'}</td>
+      </tr>
+    `;
+  });
+
+  html += '</tbody></table></div>';
+  container.innerHTML = html;
+}
+
+// 键盘快捷键
+document.addEventListener('keydown', (e) => {
+  if (e.ctrlKey && e.shiftKey && e.key === 'A') {
+    e.preventDefault();
+    const overlay = document.getElementById('adminOverlay');
+    if (overlay.classList.contains('show')) {
+      closeAdmin();
+    } else {
+      openAdmin();
+    }
+  }
+});
+
+// 管理按钮点击
+document.getElementById('adminTrigger').addEventListener('click', openAdmin);
+
+// 点击 overlay 背景关闭
+document.getElementById('adminOverlay').addEventListener('click', (e) => {
+  if (e.target === e.currentTarget) {
+    closeAdmin();
+  }
+});
+
+// ============================================
+// 初始化
+// ============================================
+function init() {
+  createBgDecorations();
+  initEscapeButton();
+  initDatePickers();
+
+  // 首次点击任意位置初始化音频
+  document.addEventListener('click', initAudio, { once: true });
+  document.addEventListener('touchstart', initAudio, { once: true });
+}
+
+// URL 参数检测：?admin 自动打开管理面板
+if (window.location.search.includes('admin')) {
+  window.addEventListener('DOMContentLoaded', () => {
+    setTimeout(() => openAdmin(), 500);
+  });
+}
+
+// 启动
+document.addEventListener('DOMContentLoaded', init);
+
+// ============================================
+// 欢迎小提示 (控制台)
+// ============================================
+console.log(`
+💕  嗨！欢迎来到约会邀请页面～
+💡  提示：按 Ctrl+Shift+A 打开管理面板查看记录
+🎀  祝约会愉快！
+`);
+</script>
+</body>
+</html>
